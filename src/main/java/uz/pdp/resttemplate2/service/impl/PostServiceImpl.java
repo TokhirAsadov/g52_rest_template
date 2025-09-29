@@ -1,8 +1,7 @@
 package uz.pdp.resttemplate2.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -24,9 +23,17 @@ import java.util.List;
 @Slf4j
 public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
+    private final RestTemplate restTemplate;
 
-    public PostServiceImpl(PostRepository postRepository) {
+    @Value("${posts.saveAllUrl}")
+    private String saveAllUrl;
+
+    @Value("${posts.getAllByCommentIdUrl}")
+    private String getAllByCommentIdUrl;
+
+    public PostServiceImpl(PostRepository postRepository, RestTemplate restTemplate) {
         this.postRepository = postRepository;
+        this.restTemplate = restTemplate;
     }
 
     @Override
@@ -54,18 +61,13 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void saveComments(List<CommentCreateDTO> dtos) {
-        String url = "http://localhost:9595/api/comments/saveAll";
-        RestTemplate restTemplate = new RestTemplate();
-
-        Void done = restTemplate.postForObject(url, dtos, Void.class);
+        Void done = restTemplate.postForObject(saveAllUrl, dtos, Void.class);
         log.info("Comments saved successfully: {}", done);
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public List<Comment> getCommentsByPostId(Integer postId) {
-        String url = "http://localhost:9595/api/comments/{0}/post";
-        RestTemplate restTemplate = new RestTemplate();
 //        ResponseEntity<List> entity = restTemplate.getForEntity(url, List.class, postId);
 
         HttpHeaders headers = new HttpHeaders();
@@ -74,7 +76,7 @@ public class PostServiceImpl implements PostService {
         headers.setBearerAuth("your_token_here"); // If authentication is needed
 
         ResponseEntity<List<Comment>> exchange = restTemplate.exchange(
-                url,
+                getAllByCommentIdUrl,
                 HttpMethod.GET,
                 new HttpEntity<>(headers), //                HttpEntity.EMPTY,
                 new ParameterizedTypeReference<List<Comment>>() {

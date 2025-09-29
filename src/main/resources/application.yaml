@@ -1,0 +1,18 @@
+spring:
+  h2:
+    console:
+      enabled: true
+  datasource:
+    url: jdbc:h2:mem:./db
+    driverClassName: org.h2.Driver
+    username: sa
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+
+posts:
+  saveAllUrl: http://localhost:9595/api/comments/saveAll
+  getAllByCommentIdUrl: http://localhost:9595/api/comments/{0}/post
+
+
