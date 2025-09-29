@@ -2,10 +2,9 @@ package uz.pdp.resttemplate2.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
+import uz.pdp.resttemplate2.client.CommentClient;
 import uz.pdp.resttemplate2.dto.Comment;
 import uz.pdp.resttemplate2.dto.CommentCreateDTO;
 import uz.pdp.resttemplate2.dto.PostCreatorDto;
@@ -20,7 +19,7 @@ import java.util.List;
 @Slf4j
 public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
-    private final WebClient webClient;
+    private final CommentClient commentClient;
 
     @Value("${posts.saveAllUrl}")
     private String saveAllUrl;
@@ -28,10 +27,11 @@ public class PostServiceImpl implements PostService {
     @Value("${posts.getAllByCommentIdUrl}")
     private String getAllByCommentIdUrl;
 
-    public PostServiceImpl(PostRepository postRepository, WebClient webClient) {
+    public PostServiceImpl(PostRepository postRepository, CommentClient commentClient) {
         this.postRepository = postRepository;
-        this.webClient = webClient;
+        this.commentClient = commentClient;
     }
+
 
     @Override
     public void create(PostCreatorDto dto) {
@@ -58,30 +58,15 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void saveComments(List<CommentCreateDTO> dtos) {
-        Void done = webClient.post()
-                .uri(saveAllUrl)
-                .bodyValue(dtos)
-                .headers(httpHeaders -> {
-                    httpHeaders.set("Accept", "application/json");
-                    httpHeaders.set(HttpHeaders.CONTENT_TYPE, "application/json");
-                    httpHeaders.setBearerAuth("your_token_here"); // If authentication is needed
-                })
-                .retrieve()
-                .bodyToMono(Void.class)
-                .block();
-        log.info("Comments saved successfully: {}", done);
+        ResponseEntity<Void> responseEntity = commentClient.createList(dtos);
+        log.info("Comments saved successfully: {}", responseEntity.getBody());
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public List<Comment> getCommentsByPostId(Integer postId) {
-        List<Comment> commentList = webClient.get()
-                .uri(getAllByCommentIdUrl, postId)
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<List<Comment>>() {
-                })
-                .block();
-        log.info("CommentList is retrieved: {}", commentList);
-        return commentList;
+        ResponseEntity<List<Comment>> responseEntity = commentClient.getAllByPostId(postId);
+        log.info("CommentList is retrieved: {}", responseEntity.getBody());
+        return responseEntity.getBody();
     }
 }
