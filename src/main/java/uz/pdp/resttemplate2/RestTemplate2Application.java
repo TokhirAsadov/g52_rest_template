@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.Duration;
 
@@ -20,6 +21,13 @@ public class RestTemplate2Application {
         return restTemplateBuilder
                 .connectTimeout(Duration.ofSeconds(2))
                 .readTimeout(Duration.ofSeconds(2))
+                .build();
+    }
+
+    @Bean
+    public WebClient webClient(){
+        return WebClient.builder()
+//                .baseUrl("http://localhost:9595/api/comments")
                 .build();
     }
 }
